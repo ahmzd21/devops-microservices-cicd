@@ -11,9 +11,6 @@ pipeline {
         DOCKERHUB_CRED = 'dockerhub-ahmzd21'
         IMAGE_TAG = "${params.IMAGE_TAG ?: env.BUILD_NUMBER}"
         APP_VERSION = "${env.IMAGE_TAG}"
-        APP_URL = 'http://127.0.0.1:30080'
-        RESULT_URL = 'http://127.0.0.1:30081'
-        SELENIUM_URL = 'http://127.0.0.1:4444/wd/hub'
     }
 
     stages {

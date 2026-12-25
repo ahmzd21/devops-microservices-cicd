@@ -26,7 +26,7 @@ services:
       RESULT_URL: http://result:80
       APP_VERSION: ${APP_VERSION:-1.0.0}
     ports:
-      - "30080:80"
+      - "31080:80"
     depends_on:
       redis:
         condition: service_healthy
@@ -48,7 +48,7 @@ services:
       POSTGRES_HOST: postgres
       APP_VERSION: ${APP_VERSION:-1.0.0}
     ports:
-      - "30081:80"
+      - "31081:80"
     depends_on:
       postgres:
         condition: service_healthy
