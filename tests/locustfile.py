@@ -11,7 +11,7 @@ class VotingUser(HttpUser):
     def cast_vote(self):
         choice = random.choice(["A", "B", "C"])
         with self.client.post(
-            "/vote", data={"vote": choice}, follow_redirects=True, catch_response=True
+            "/vote", data={"vote": choice}, catch_response=True
         ) as resp:
             if "recorded" not in resp.text:
                 resp.failure("vote confirmation missing")
