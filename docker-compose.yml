@@ -1,0 +1,61 @@
+services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 10
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: votes
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d votes"]
+      interval: 3s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  vote:
+    image: ${DOCKERHUB_USER:-ahmzd21}/vote:${IMAGE_TAG:-latest}
+    environment:
+      REDIS_HOST: redis
+      RESULT_URL: http://result:80
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+    ports:
+      - "30080:80"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    image: ${DOCKERHUB_USER:-ahmzd21}/worker:${IMAGE_TAG:-latest}
+    environment:
+      REDIS_HOST: redis
+      POSTGRES_HOST: postgres
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  result:
+    image: ${DOCKERHUB_USER:-ahmzd21}/result:${IMAGE_TAG:-latest}
+    environment:
+      POSTGRES_HOST: postgres
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+    ports:
+      - "30081:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  selenium:
+    image: selenium/standalone-chrome:131.0
+    shm_size: 2gb
+
+volumes:
+  pgdata:
