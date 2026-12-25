@@ -19,7 +19,7 @@ def create_app(conn_factory=None):
     def default_conn_factory():
         return psycopg2.connect(
             host=os.getenv("POSTGRES_HOST", "postgres"),
-            port=int(os.getenv("POSTGRES_PORT", "5432")),
+            port=5432,
             user=os.getenv("POSTGRES_USER", "postgres"),
             password=os.getenv("POSTGRES_PASSWORD", "postgres"),
             dbname=os.getenv("POSTGRES_DB", "votes"),

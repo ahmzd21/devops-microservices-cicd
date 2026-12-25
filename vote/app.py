@@ -26,7 +26,7 @@ def create_app(redis_client=None):
         if app.config["REDIS_CLIENT"] is None:
             app.config["REDIS_CLIENT"] = redis.Redis(
                 host=os.getenv("REDIS_HOST", "redis"),
-                port=int(os.getenv("REDIS_PORT", "6379")),
+                port=6379,
                 decode_responses=True,
                 socket_connect_timeout=3,
             )

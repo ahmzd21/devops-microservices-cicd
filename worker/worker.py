@@ -19,7 +19,7 @@ VALID_CHOICES = {"A", "B", "C"}
 def get_redis():
     return redis.Redis(
         host=os.getenv("REDIS_HOST", "redis"),
-        port=int(os.getenv("REDIS_PORT", "6379")),
+        port=6379,
         decode_responses=True,
         socket_connect_timeout=5,
     )
@@ -28,7 +28,7 @@ def get_redis():
 def get_db():
     return psycopg2.connect(
         host=os.getenv("POSTGRES_HOST", "postgres"),
-        port=int(os.getenv("POSTGRES_PORT", "5432")),
+        port=5432,
         user=os.getenv("POSTGRES_USER", "postgres"),
         password=os.getenv("POSTGRES_PASSWORD", "postgres"),
         dbname=os.getenv("POSTGRES_DB", "votes"),
