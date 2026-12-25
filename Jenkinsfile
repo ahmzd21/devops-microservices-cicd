@@ -219,7 +219,7 @@ pipeline {
                     kubectl -n voting-app delete pvc postgres-pvc --ignore-not-found=true
                     kubectl delete pv postgres-pv --ignore-not-found=true
                     helm uninstall kube-prometheus-stack -n monitoring || true
-                    kubectl delete namespace monitoring --ignore-not-found=true --wait=false
+                    kubectl -n monitoring delete configmap voting-app-grafana-dashboard --ignore-not-found=true
                     kubectl delete namespace voting-app --ignore-not-found=true --wait=false
                     docker compose -p lab-functional down -v --remove-orphans || true
                     docker ps -a --format '{{.ID}} {{.Image}}' \
