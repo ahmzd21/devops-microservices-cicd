@@ -155,8 +155,9 @@ pipeline {
                     kubectl -n voting-app rollout status deployment/worker --timeout=180s
                     kubectl -n voting-app rollout status deployment/result --timeout=180s
                     kubectl -n voting-app get pods,svc,hpa,pvc
-                    curl -sf http://127.0.0.1:30080/health
-                    curl -sf http://127.0.0.1:30081/health
+                    APP_HOST=$(minikube ip)
+                    curl -sf "http://${APP_HOST}:30080/health"
+                    curl -sf "http://${APP_HOST}:30081/health"
                 '''
             }
         }
@@ -182,23 +183,24 @@ pipeline {
                 sh '''
                     set -e
                     mkdir -p reports/load
+                    APP_HOST=$(minikube ip)
                     echo "=== HPA before normal load ==="
                     kubectl -n voting-app get hpa vote-hpa
                     docker run --rm --network host --user "$(id -u):$(id -g)" -e HOME=/tmp \
                         -v "$WORKSPACE:/ws" -w /ws/tests \
                         python:3.12-slim \
-                        sh -c "pip install --no-cache-dir --target /tmp/deps 'locust>=2.30,<3' && PYTHONPATH=/tmp/deps python -m locust -f locustfile.py --headless --host http://127.0.0.1:30080 --users 10 --spawn-rate 2 --run-time 30s --html /ws/reports/load/normal.html --csv /ws/reports/load/normal"
+                        sh -c "pip install --no-cache-dir --target /tmp/deps 'locust>=2.30,<3' && PYTHONPATH=/tmp/deps python -m locust -f locustfile.py --headless --host http://${APP_HOST}:30080 --users 10 --spawn-rate 2 --run-time 30s --html /ws/reports/load/normal.html --csv /ws/reports/load/normal"
                     echo "=== HPA after normal load ==="
                     kubectl -n voting-app get hpa vote-hpa
                     docker run --rm --network host --user "$(id -u):$(id -g)" -e HOME=/tmp \
                         -v "$WORKSPACE:/ws" -w /ws/tests \
                         python:3.12-slim \
-                        sh -c "pip install --no-cache-dir --target /tmp/deps 'locust>=2.30,<3' && PYTHONPATH=/tmp/deps python -m locust -f locustfile.py --headless --host http://127.0.0.1:30080 --users 80 --spawn-rate 10 --run-time 90s --html /ws/reports/load/increased.html --csv /ws/reports/load/increased"
+                        sh -c "pip install --no-cache-dir --target /tmp/deps 'locust>=2.30,<3' && PYTHONPATH=/tmp/deps python -m locust -f locustfile.py --headless --host http://${APP_HOST}:30080 --users 80 --spawn-rate 10 --run-time 90s --html /ws/reports/load/increased.html --csv /ws/reports/load/increased"
                     echo "=== HPA after increased load ==="
                     kubectl -n voting-app get hpa vote-hpa
                     kubectl -n voting-app get pods -l app=vote
                     kubectl -n voting-app top pods || true
-                    curl -sf http://127.0.0.1:30081/api/results
+                    curl -sf "http://${APP_HOST}:30081/api/results"
                 '''
                 archiveArtifacts allowEmptyArchive: true, artifacts: 'reports/load/*.html, reports/load/*.csv', onlyIfSuccessful: false
             }

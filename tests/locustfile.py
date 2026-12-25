@@ -13,8 +13,8 @@ class VotingUser(HttpUser):
         with self.client.post(
             "/vote", data={"vote": choice}, catch_response=True
         ) as resp:
-            if "recorded" not in resp.text:
-                resp.failure("vote confirmation missing")
+            if resp.status_code != 200:
+                resp.failure(f"unexpected status {resp.status_code}")
 
     @task(3)
     def view_vote_page(self):

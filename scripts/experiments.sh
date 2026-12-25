@@ -2,8 +2,9 @@
 # Manual verification experiments: load/scaling, fault recovery, rolling update.
 set -euo pipefail
 NAMESPACE=voting-app
-VOTE_URL=${VOTE_URL:-http://127.0.0.1:30080}
-RESULT_URL=${RESULT_URL:-http://127.0.0.1:30081}
+APP_HOST=${APP_HOST:-$(minikube ip)}
+VOTE_URL=${VOTE_URL:-http://${APP_HOST}:30080}
+RESULT_URL=${RESULT_URL:-http://${APP_HOST}:30081}
 OUT=${OUT:-experiments}
 LOCUST=${LOCUST:-locust}
 mkdir -p "$OUT"
