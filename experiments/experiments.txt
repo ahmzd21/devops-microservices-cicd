@@ -1,0 +1,40 @@
+=== BEFORE FAULT ===
+NAME                   READY   STATUS    RESTARTS   AGE
+vote-597545774-cv75l   1/1     Running   0          20m
+vote-597545774-mtkjz   1/1     Running   0          20m
+Killing pod: vote-597545774-cv75l
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "vote-597545774-cv75l" force deleted from voting-app namespace
+=== AFTER FAULT (20s) ===
+NAME                   READY   STATUS    RESTARTS   AGE
+vote-597545774-mtkjz   1/1     Running   0          20m
+vote-597545774-pcl8c   1/1     Running   0          20s
+vote /health: ok
+result /api/results: {"counts":{"A":3172,"B":2877,"C":2978},"total":9027}
+
+=== ROLLING UPDATE ===
+deployment.apps/vote env updated
+deployment.apps/result env updated
+Waiting for deployment "vote" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "vote" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "vote" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "vote" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "vote" rollout to finish: 1 old replicas are pending termination...
+deployment "vote" successfully rolled out
+deployment "result" successfully rolled out
+Availability checks during/after rollout:
+check 1: ok OK
+check 2: ok OK
+check 3: ok OK
+check 4: ok OK
+check 5: ok OK
+check 6: ok OK
+check 7: ok OK
+check 8: ok OK
+check 9: ok OK
+check 10: ok OK
+UI version: vote service v2.0.0
+Result UI version: result service v2.0.0
+=== HPA AFTER EXPERIMENTS ===
+NAME       REFERENCE         TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+vote-hpa   Deployment/vote   cpu: <unknown>/50%   2         8         2          27m
