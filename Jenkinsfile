@@ -93,14 +93,14 @@ pipeline {
                     set -e
                     docker compose -p lab-functional up -d redis postgres vote worker result selenium
                     for i in $(seq 1 60); do
-                        if curl -sf http://127.0.0.1:30080/health >/dev/null && \
-                           curl -sf http://127.0.0.1:30081/health >/dev/null; then
+                        if curl -sf http://127.0.0.1:31080/health >/dev/null && \
+                           curl -sf http://127.0.0.1:31081/health >/dev/null; then
                             break
                         fi
                         sleep 2
                     done
-                    curl -sf http://127.0.0.1:30080/health
-                    curl -sf http://127.0.0.1:30081/health
+                    curl -sf http://127.0.0.1:31080/health
+                    curl -sf http://127.0.0.1:31081/health
                 '''
                 sh '''
                     set -e
