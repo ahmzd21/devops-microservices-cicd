@@ -170,7 +170,7 @@ pipeline {
                     helm repo add prometheus-community https://prometheus-community.github.io/helm-charts || true
                     helm repo update
                     helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
-                        --namespace monitoring -f monitoring/values.yaml --wait --timeout 600s
+                        --version 75.18.1 --namespace monitoring -f monitoring/values.yaml --wait --timeout 600s
                     kubectl apply -f monitoring/grafana-dashboard-configmap.yaml
                     kubectl -n monitoring rollout status deployment/kube-prometheus-stack-grafana --timeout=300s
                     kubectl -n monitoring get pods,svc
