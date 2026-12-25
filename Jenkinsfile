@@ -169,6 +169,8 @@ pipeline {
                 sh '''
                     set -e
                     kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+                    helm repo add prometheus-community https://prometheus-community.github.io/helm-charts || true
+                    helm repo update
                     helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
                         --namespace monitoring -f monitoring/values.yaml --wait --timeout 600s
                     kubectl apply -f monitoring/grafana-dashboard-configmap.yaml
